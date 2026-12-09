@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Categorie;
 use App\Models\Reclamation;
 use App\Models\Agent;
+use App\Models\ChangementStatut;
+use App\Models\Reponse;
 
 class ReclamationController extends Controller
 {
@@ -51,4 +53,46 @@ class ReclamationController extends Controller
         $reclamations = Reclamation::all();
         return view('reclamations.adminIndex', ['reclamations' => $reclamations]);
     }
+
+
+    public function confirmer($id)
+{
+    $reclamation = Reclamation::where('id', $id)
+        ->where('client_id', session('user_id'))
+        ->where('statut', 'resolue')
+        ->firstOrFail();
+
+    $ancienStatut = $reclamation->statut;
+
+    $reclamation->update([
+        'statut' => 'cloturee'
+    ]);
+
+    ChangementStatut::create([
+        'ancien_statut' => $ancienStatut,
+        'nouveau_statut' => 'cloturee',
+        'reclamation_id' => $reclamation->id
+    ]);
+
+    return redirect('/mes-reclamations');
+}
+public function repondre(Request $request, $id)
+{
+    $request->validate([
+        'message' => 'required|string'
+    ]);
+
+    $reclamation = Reclamation::where('id', $id)
+        ->where('client_id', session('user_id'))
+        ->where('statut', 'en_cours')
+        ->firstOrFail();
+
+    Reponse::create([
+        'message' => $request->message,
+        'reclamation_id' => $reclamation->id,
+        'user_id' => session('user_id')
+    ]);
+
+    return redirect('/mes-reclamations');
+}
 }

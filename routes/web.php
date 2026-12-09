@@ -62,5 +62,15 @@ Route::get('/admin/reclamations', [ReclamationController::class, 'adminIndex'])-
 Route::get('/agents/create', [AgentController::class, 'create'])->middleware('checkAdmin');
 
 Route::post('/agents', [AgentController::class, 'store'])->middleware('checkAdmin');
+Route::get('/agents', [AgentController::class, 'liste'])->middleware('checkAdmin');
+Route::get('/agents/{id}/edit', [AgentController::class, 'edit'])->middleware('checkAdmin');
+Route::put('/agents/{id}', [AgentController::class, 'update'])->middleware('checkAdmin');
 
 Route::get('/agent/reclamations', [AgentController::class, 'index'])->middleware('checkAgent');
+Route::post('/agent/reclamations/{id}/demarrer', [AgentController::class, 'demarrer'])->middleware('checkAgent');
+Route::post('/agent/reclamations/{id}/resoudre', [AgentController::class, 'resoudre'])->middleware('checkAgent');
+Route::post('/client/reclamations/{id}/confirmer', [ReclamationController::class, 'confirmer'])->middleware('checkClient');
+Route::post('/reclamations/{id}/confirmer', [ReclamationController::class, 'confirmer'])->middleware('checkClient');
+Route::delete('/agents/{id}', [AgentController::class, 'supprimer'])->middleware('checkAdmin');
+Route::post('/agent/reclamations/{id}/repondre', [AgentController::class, 'repondre'])->middleware('checkAgent');
+Route::post('/reclamations/{id}/repondre', [ReclamationController::class, 'repondre'])->middleware('checkClient');

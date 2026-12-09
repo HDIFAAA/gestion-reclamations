@@ -23,12 +23,12 @@
 
             <p>Date : {{ $reclamation->created_at }}</p>
 
-            <p>Agent : {{ $reclamation->agent->user->nom }}</p>
+            <p>Agent : {{ $reclamation->agent?->user?->nom ?? 'Non assigné' }}</p>
 
         <hr>
         </div>
     @endforeach
- endif
+ @endif
 
 </body>
 </html>
