@@ -4,6 +4,7 @@ use App\Http\Controllers\checkAuth;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReclamationController;
 use App\Http\Controllers\AgentController;
+use App\Http\Controllers\CategorieController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -74,3 +75,10 @@ Route::post('/reclamations/{id}/confirmer', [ReclamationController::class, 'conf
 Route::delete('/agents/{id}', [AgentController::class, 'supprimer'])->middleware('checkAdmin');
 Route::post('/agent/reclamations/{id}/repondre', [AgentController::class, 'repondre'])->middleware('checkAgent');
 Route::post('/reclamations/{id}/repondre', [ReclamationController::class, 'repondre'])->middleware('checkClient');
+
+Route::get('/categories', [CategorieController::class, 'index'])->middleware('checkAdmin');
+Route::post('/categories', [CategorieController::class, 'store'])->middleware('checkAdmin');
+Route::post('/categories/{id}', [CategorieController::class, 'update'])->middleware('checkAdmin');
+Route::post('/categories/{id}/supprimer', [CategorieController::class, 'supprimer'])->middleware('checkAdmin');
+Route::get('/categories/create', [CategorieController::class, 'create'])->middleware('checkAdmin');
+Route::get('/categories/{id}/edit', [CategorieController::class, 'edit'])->middleware('checkAdmin');
