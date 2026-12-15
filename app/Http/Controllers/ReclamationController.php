@@ -2,97 +2,89 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Agent;
 use App\Models\Categorie;
 use App\Models\Reclamation;
-use App\Models\Agent;
-use App\Models\ChangementStatut;
 use App\Models\Reponse;
+use Illuminate\Http\Request;
 
 class ReclamationController extends Controller
 {
     public function create()
-{
-    $categories = Categorie::all();
+    {
+        return view('reclamations.create', ['categories' => Categorie::orderBy('libelle')->get()]);
+    }
 
-    return view('reclamations.create', [
-        'categories' => $categories
-    ]);
-}
-    public function store(Request $request){
-        $request->validate([
-            'titre' => 'required|string|max:255',
-            'description' => 'required|string',
+    public function store(Request $request)
+    {
+        $donnees = $request->validate([
+            'titre' => 'required|string|max:200',
+            'description' => 'required|string|max:5000',
             'categorie_id' => 'required|exists:categories,id',
         ]);
-        $clientId = session('user_id');
-        $categorie = Categorie::find($request->input('categorie_id'));
-        $agent = Agent::where('specialite', $categorie->libelle)->first();
+
+        $categorie = Categorie::findOrFail($donnees['categorie_id']);
+
+        // Affectation automatique : l'agent de la catégorie le moins chargé (null s'il n'y en a pas).
+        $agent = Agent::pourCategorie($categorie->libelle);
 
         Reclamation::create([
-            'titre' => $request->input('titre'),
-            'description' => $request->input('description'),
-            'categorie_id' => $request->input('categorie_id'),
-            'client_id' => $clientId,
-            'agent_id' => $agent ?->user_id,
-            'statut' => 'nouvelle',
+            ...$donnees,
+            'client_id' => session('user_id'),
+            'agent_id' => $agent?->user_id,
+            'statut' => Reclamation::NOUVELLE,
         ]);
-        return redirect('/reclamations/create')->with('success', 'Réclamation créée avec succès');
 
+        return redirect('/mes-reclamations')->with('success', 'Réclamation créée avec succès.');
     }
 
     public function index()
     {
-        $clientId = session('user_id');
-        $reclamations = Reclamation::where('client_id', $clientId)->get();
-        return view('reclamations.index', ['reclamations' => $reclamations]);
+        $reclamations = Reclamation::with(['categorie', 'agent.user', 'reponse.user'])
+            ->where('client_id', session('user_id'))
+            ->latest()
+            ->get();
 
+        return view('reclamations.index', ['reclamations' => $reclamations]);
     }
+
     public function adminIndex()
     {
-        $reclamations = Reclamation::all();
+        $reclamations = Reclamation::with(['client.user', 'categorie', 'agent.user', 'reponse.user'])
+            ->latest()
+            ->get();
+
         return view('reclamations.adminIndex', ['reclamations' => $reclamations]);
     }
 
-
+    /** Le client confirme avoir reçu la solution : resolue -> cloturee. */
     public function confirmer($id)
-{
-    $reclamation = Reclamation::where('id', $id)
-        ->where('client_id', session('user_id'))
-        ->where('statut', 'resolue')
-        ->firstOrFail();
+    {
+        $reclamation = Reclamation::where('id', $id)
+            ->where('client_id', session('user_id'))      // seulement SES réclamations
+            ->where('statut', Reclamation::RESOLUE)
+            ->firstOrFail();
 
-    $ancienStatut = $reclamation->statut;
+        $reclamation->changerStatut(Reclamation::CLOTUREE);
 
-    $reclamation->update([
-        'statut' => 'cloturee'
-    ]);
+        return redirect('/mes-reclamations')->with('success', 'Réclamation clôturée. Merci !');
+    }
 
-    ChangementStatut::create([
-        'ancien_statut' => $ancienStatut,
-        'nouveau_statut' => 'cloturee',
-        'reclamation_id' => $reclamation->id
-    ]);
+    public function repondre(Request $request, $id)
+    {
+        $donnees = $request->validate(['message' => 'required|string|max:2000']);
 
-    return redirect('/mes-reclamations');
-}
-public function repondre(Request $request, $id)
-{
-    $request->validate([
-        'message' => 'required|string'
-    ]);
+        $reclamation = Reclamation::where('id', $id)
+            ->where('client_id', session('user_id'))
+            ->where('statut', Reclamation::EN_COURS)
+            ->firstOrFail();
 
-    $reclamation = Reclamation::where('id', $id)
-        ->where('client_id', session('user_id'))
-        ->where('statut', 'en_cours')
-        ->firstOrFail();
+        Reponse::create([
+            'message' => $donnees['message'],
+            'reclamation_id' => $reclamation->id,
+            'user_id' => session('user_id'),
+        ]);
 
-    Reponse::create([
-        'message' => $request->message,
-        'reclamation_id' => $reclamation->id,
-        'user_id' => session('user_id')
-    ]);
-
-    return redirect('/mes-reclamations');
-}
+        return redirect('/mes-reclamations')->with('success', 'Réponse envoyée.');
+    }
 }

@@ -1,32 +1,25 @@
-<h1>Gestion des catégories</h1>
-@if(session('success'))
-    <p>{{ session('success') }}</p>
-@endif
+@extends('layouts.app')
+@section('titre', 'Catégories')
 
-@if(session('error'))
-    <p>{{ session('error') }}</p>
-@endif
+@section('contenu')
+<h1>Catégories</h1>
+<p><a class="btn" href="/categories/create">Ajouter une catégorie</a></p>
 
-<a href="/categories/create">Ajouter une catégorie</a>
-
-<table border="1">
-    <tr>
-        <th>ID</th>
-        <th>Libellé</th>
-        <th>Actions</th>
-    </tr>
-
+<table>
+    <tr><th>Libellé</th><th>Réclamations</th><th>Actions</th></tr>
     @foreach($categories as $categorie)
         <tr>
-            <td>{{ $categorie->id }}</td>
             <td>{{ $categorie->libelle }}</td>
+            <td>{{ $categorie->reclamations_count }}</td>
             <td>
-                <a href="/categories/{{ $categorie->id }}/edit">Modifier</a>
-            <form action="/categories/{{ $categorie->id }}/supprimer" method="POST">
-               @csrf
-            <button type="submit">Supprimer</button>
-            </form>
+                <a class="btn btn-clair btn-petit" href="/categories/{{ $categorie->id }}/edit">Modifier</a>
+                <form class="en-ligne" method="POST" action="/categories/{{ $categorie->id }}"
+                      data-confirm="Supprimer la catégorie « {{ $categorie->libelle }} » ?">
+                    @csrf @method('DELETE')
+                    <button type="submit" class="btn btn-danger btn-petit">Supprimer</button>
+                </form>
             </td>
         </tr>
     @endforeach
 </table>
+@endsection

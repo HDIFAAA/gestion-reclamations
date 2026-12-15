@@ -2,170 +2,147 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\User;
 use App\Models\Agent;
-use App\Models\Reclamation;
-use App\Models\ChangementStatut;
 use App\Models\Categorie;
+use App\Models\Reclamation;
 use App\Models\Reponse;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AgentController extends Controller
 {
+    /* ---------------------------------------------------------------
+     |  Partie ADMIN : gestion des agents
+     * --------------------------------------------------------------- */
+
+    public function liste()
+    {
+        return view('admin.agents', ['agents' => Agent::with('user')->withCount('reclamations')->get()]);
+    }
+
     public function create()
-{
-    return view('agent.agent');
-}
-    public function store(Request $request){
-        $request->validate([
+    {
+        return view('admin.agent_form', ['agent' => null, 'categories' => Categorie::orderBy('libelle')->get()]);
+    }
+
+    public function store(Request $request)
+    {
+        $donnees = $request->validate([
             'nom' => 'required|string|max:100',
             'prenom' => 'required|string|max:100',
             'email' => 'required|string|email|max:150|unique:users,email',
             'mot_de_passe' => 'required|string|min:8|confirmed',
-            'specialite' => 'required|string|max:100',
+            // La spécialité doit être une catégorie qui existe vraiment.
+            'specialite' => 'required|string|exists:categories,libelle',
         ]);
-        $userId = User::create([
-            'nom' => $request->input('nom'),
-            'prenom' => $request->input('prenom'),
-            'email' => $request->input('email'),
-            'mot_de_passe' => $request->input('mot_de_passe'),
-        ]);
-        
-        Agent::create([
-            'user_id' => $userId->id,
-            'specialite' => $request->input('specialite'),
-        ]);
-        return redirect('/admin')->with('success', 'Agent créé avec succès');
 
+        $agent = DB::transaction(function () use ($donnees) {
+            $user = User::create([
+                'nom' => $donnees['nom'],
+                'prenom' => $donnees['prenom'],
+                'email' => $donnees['email'],
+                'mot_de_passe' => $donnees['mot_de_passe'],
+            ]);
+
+            return Agent::create(['user_id' => $user->id, 'specialite' => $donnees['specialite']]);
+        });
+
+        $agent->reprendreReclamationsOrphelines();
+
+        return redirect('/agents')->with('success', 'Agent créé avec succès.');
     }
+
+    public function edit($id)
+    {
+        $agent = Agent::with('user')->where('user_id', $id)->firstOrFail();
+
+        return view('admin.agent_form', ['agent' => $agent, 'categories' => Categorie::orderBy('libelle')->get()]);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $agent = Agent::with('user')->where('user_id', $id)->firstOrFail();
+
+        $donnees = $request->validate([
+            'nom' => 'required|string|max:100',
+            'prenom' => 'required|string|max:100',
+            'email' => 'required|email|max:150|unique:users,email,' . $agent->user_id,
+            'specialite' => 'required|string|exists:categories,libelle',
+        ]);
+
+        DB::transaction(function () use ($agent, $donnees) {
+            $agent->user->update(['nom' => $donnees['nom'], 'prenom' => $donnees['prenom'], 'email' => $donnees['email']]);
+            $agent->update(['specialite' => $donnees['specialite']]);
+        });
+
+        $agent->reprendreReclamationsOrphelines();
+
+        return redirect('/agents')->with('success', 'Agent modifié avec succès.');
+    }
+
+    public function supprimer($id)
+    {
+        $agent = Agent::with('reclamations')->where('user_id', $id)->firstOrFail();
+
+        if ($agent->reclamations->isNotEmpty()) {
+            return redirect('/agents')->with('error', 'Impossible de supprimer cet agent : il possède des réclamations.');
+        }
+
+        $agent->user->delete(); // supprime aussi la ligne agents (clé étrangère en cascade)
+
+        return redirect('/agents')->with('success', 'Agent supprimé avec succès.');
+    }
+
+    /* ---------------------------------------------------------------
+     |  Partie AGENT : traitement de SES réclamations
+     * --------------------------------------------------------------- */
+
     public function index()
-{
-    $agentId = session('user_id');
+    {
+        $reclamations = Reclamation::with(['client.user', 'categorie', 'reponse.user'])
+            ->where('agent_id', session('user_id'))
+            ->latest()
+            ->get();
 
-    $reclamations = Reclamation::where('agent_id', $agentId)->get();
-
-    return view('agent.reclamations', [
-        'reclamations' => $reclamations
-    ]);
-}
-public function demarrer($id)
-{
-    $reclamation = Reclamation::where('id', $id)
-        ->where('agent_id', session('user_id'))
-        ->firstOrFail();
-
-    $ancienStatut = $reclamation->statut;
-
-    $reclamation->update([
-        'statut' => 'en_cours'
-    ]);
-
-    ChangementStatut::create([
-        'ancien_statut' => $ancienStatut,
-        'nouveau_statut' => 'en_cours',
-        'reclamation_id' => $reclamation->id
-    ]);
-
-    return redirect('/agent/reclamations');
-}
-
-public function repondre(Request $request, $id)
-{
-    $request->validate([
-        'message' => 'required|string'
-    ]);
-
-    $reclamation = Reclamation::where('id', $id)
-        ->where('agent_id', session('user_id'))
-        ->where('statut', 'en_cours')
-        ->firstOrFail();
-
-    Reponse::create([
-        'message' => $request->message,
-        'reclamation_id' => $reclamation->id,
-        'user_id' => session('user_id')
-    ]);
-
-    return redirect('/agent/reclamations');
-}
-
-public function resoudre($id)
-{
-    $reclamation = Reclamation::where('id', $id)
-        ->where('agent_id', session('user_id'))
-        ->where('statut', 'en_cours')
-        ->firstOrFail();
-
-    $ancienStatut = $reclamation->statut;
-
-    $reclamation->update([
-        'statut' => 'resolue'
-    ]);
-
-    ChangementStatut::create([
-        'ancien_statut' => $ancienStatut,
-        'nouveau_statut' => 'resolue',
-        'reclamation_id' => $reclamation->id
-    ]);
-
-    return redirect('/agent/reclamations');
-}
-
-public function liste()
-{
-    $agents = Agent::with('user')->get();
-
-    return view('admin.agents', [
-        'agents' => $agents
-    ]);
-}
-public function supprimer($id)
-{
-    $agent = Agent::with('reclamations')
-        ->where('user_id', $id)
-        ->firstOrFail();
-
-    if ($agent->reclamations->isNotEmpty()) {
-        return redirect('/agents')->with('erreur', 'Impossible de supprimer cet agent car il possède des réclamations.');
+        return view('agent.reclamations', ['reclamations' => $reclamations]);
     }
 
-    $agent->user->delete();
+    /** Une réclamation de l'agent connecté, dans le statut attendu (sinon 404). */
+    private function reclamationDeLAgent($id, string $statut): Reclamation
+    {
+        return Reclamation::where('id', $id)
+            ->where('agent_id', session('user_id'))
+            ->where('statut', $statut)
+            ->firstOrFail();
+    }
 
-    return redirect('/agents')->with('success', 'Agent supprimé avec succès.');
-}
+    public function demarrer($id)
+    {
+        $this->reclamationDeLAgent($id, Reclamation::NOUVELLE)->changerStatut(Reclamation::EN_COURS);
 
-public function edit($id)
-{
-    $agent = Agent::with('user') ->where('user_id', $id)->firstOrFail();
+        return redirect('/agent/reclamations')->with('success', 'Traitement démarré.');
+    }
 
-    $categories = Categorie::all();
+    public function repondre(Request $request, $id)
+    {
+        $donnees = $request->validate(['message' => 'required|string|max:2000']);
 
-    return view('admin.modifier_agent', ['agent' => $agent,'categories' => $categories]);
-}
+        $reclamation = $this->reclamationDeLAgent($id, Reclamation::EN_COURS);
 
-public function update(Request $request, $id)
-{
-    $agent = Agent::with('user')
-        ->where('user_id', $id)
-        ->firstOrFail();
+        Reponse::create([
+            'message' => $donnees['message'],
+            'reclamation_id' => $reclamation->id,
+            'user_id' => session('user_id'),
+        ]);
 
-    $request->validate([
-        'nom' => 'required|string|max:100',
-        'prenom' => 'required|string|max:100',
-        'email' => 'required|email|max:150|unique:users,email,' . $agent->user_id,
-        'specialite' => 'required|string|max:100',
-    ]);
+        return redirect('/agent/reclamations')->with('success', 'Réponse envoyée.');
+    }
 
-    $agent->user->update([
-        'nom' => $request->nom,
-        'prenom' => $request->prenom,
-        'email' => $request->email,
-    ]);
+    public function resoudre($id)
+    {
+        $this->reclamationDeLAgent($id, Reclamation::EN_COURS)->changerStatut(Reclamation::RESOLUE);
 
-    $agent->update([
-        'specialite' => $request->specialite,
-    ]);
-
-    return redirect('/agents');
-}
+        return redirect('/agent/reclamations')->with('success', 'Réclamation marquée comme résolue.');
+    }
 }

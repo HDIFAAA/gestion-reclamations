@@ -3,12 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 
 
 class User extends Authenticatable
@@ -24,40 +19,40 @@ class User extends Authenticatable
     }
 
 
-    public function getAuthpassword(){
+    public function getAuthPassword(){
         return $this->mot_de_passe;
     }
 
 
     public function client(){
-        return $this->hasone(Client::class, 'user_id');
+        return $this->hasOne(Client::class, 'user_id');
     }
 
 
      public function agent()  {
-        return $this->hasone(Agent::class, 'user_id');
+        return $this->hasOne(Agent::class, 'user_id');
     }
 
 
     public function admin() {
-        return $this->hasone(Admin::class, 'user_id');
+        return $this->hasOne(Admin::class, 'user_id');
     }
 
 
     public function reponses()  {
-        return $this->hasmany(Reponse::class, 'user_id');
+        return $this->hasMany(Reponse::class, 'user_id');
     }
 
+    /** Le rôle est déterminé par la table de profil où l'utilisateur apparaît. */
     public function role(): string
-{
-    if ($this->admin) {
-        return 'admin';
-    }
+    {
+        if ($this->admin) {
+            return 'admin';
+        }
+        if ($this->agent) {
+            return 'agent';
+        }
 
-    if ($this->agent) {
-        return 'agent';
+        return 'client';
     }
-
-    return 'client';
-}
 }

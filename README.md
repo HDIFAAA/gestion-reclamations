@@ -1,58 +1,81 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Gestion des réclamations
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application web de gestion des réclamations clients, développée avec **Laravel** (PHP), **Blade**, HTML/CSS et JavaScript.
 
-## About Laravel
+Un **client** dépose une réclamation ; elle est automatiquement affectée à l'**agent** spécialisé dans sa catégorie ; l'agent la traite et échange avec le client jusqu'à la résolution ; le client confirme ; l'**administrateur** gère les agents et les catégories et supervise tout.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Installation
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Prérequis : PHP ≥ 8.3 (extensions `sqlite3`, `mbstring`, `xml`), Composer.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/HDIFAAA/gestion-reclamations.git
+cd gestion-reclamations
+composer setup          # dépendances, .env, clé, base SQLite, migrations + données de démo
+php artisan serve       # puis ouvrir http://127.0.0.1:8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Lancer les tests : `php artisan test`.
 
-## Contributing
+## Comptes de démonstration
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Rôle | Email | Mot de passe |
+|---|---|---|
+| Administrateur | houdayfa@gmail.com | houdayfa |
+| Agent (informatique) | ahmed@gmail.com | ahmed |
+| Agent (électronique) | youssef@gmail.com | youssef |
+| Client | sara@gmail.com | sara |
 
-## Code of Conduct
+## Fonctionnalités
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Client** : inscription, dépôt de réclamation, suivi, réponse à l'agent, confirmation de la solution.
+- **Agent** : voit ses réclamations, démarre le traitement, répond, marque comme résolue.
+- **Administrateur** : tableau de bord (réclamations par statut), CRUD des agents et des catégories, vue de toutes les réclamations.
 
-## Security Vulnerabilities
+### Cycle de vie d'une réclamation
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
+nouvelle --(agent : démarrer)--> en_cours --(agent : résoudre)--> resolue --(client : confirmer)--> cloturee
+```
 
-## License
+Chaque changement de statut est enregistré dans la table `changements_statut` (historique). Aucune étape ne peut être sautée.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Affectation automatique
+
+À la création, la réclamation est donnée à l'agent dont la **spécialité = libellé de la catégorie**, en choisissant celui qui a le **moins de réclamations en cours** (répartition de la charge). S'il n'y a aucun agent pour cette catégorie, la réclamation reste « non assignée » et sera reprise automatiquement dès qu'un agent de cette spécialité est créé.
+
+## Architecture (MVC)
+
+```
+routes/web.php                  Routes, groupées par rôle (middleware role:client|agent|admin)
+app/Http/Middleware/CheckRole   Contrôle d'accès par rôle
+app/Http/Controllers/           AuthController, RegisterController, ReclamationController,
+                                AgentController, CategorieController
+app/Models/                     User (+ Client, Agent, Admin), Categorie, Reclamation,
+                                Reponse, ChangementStatut
+resources/views/                Vues Blade (layouts/app = gabarit commun, partials/ = morceaux réutilisés)
+public/css/style.css            Styles        public/js/app.js   Comportement côté navigateur
+database/migrations, seeders    Schéma et données de démonstration
+tests/Feature                   Tests automatisés (Pest)
+```
+
+### Base de données
+
+`users` contient l'identité commune (nom, prénom, email, mot de passe haché). Les tables `clients`, `agents` et `admins` sont des **profils** dont la clé primaire est `user_id` (clé étrangère vers `users`) : le rôle d'un utilisateur est la table dans laquelle il apparaît (spécialisation).
+
+```
+users 1──1 clients / agents / admins
+categories 1──* reclamations *──1 clients
+agents     1──* reclamations
+reclamations 1──* reponses (écrites par un user)
+reclamations 1──* changements_statut
+```
+
+## Sécurité
+
+- Mots de passe hachés (bcrypt) ; messages de connexion identiques pour email ou mot de passe faux.
+- Protection CSRF (`@csrf`) sur tous les formulaires ; échappement automatique des vues Blade (`{{ }}`) contre le XSS ; Eloquent (requêtes préparées) contre l'injection SQL.
+- Régénération de la session à la connexion (fixation de session) et invalidation à la déconnexion.
+- Limitation à 5 tentatives de connexion par minute (force brute).
+- Contrôle d'accès par rôle (403) **et** par propriétaire : un client/agent ne peut agir que sur ses propres réclamations.
+- Validation côté serveur de toutes les entrées ; la validation JavaScript n'est qu'un confort.

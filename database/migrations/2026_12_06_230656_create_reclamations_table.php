@@ -15,7 +15,7 @@ return new class extends Migration
          $table->id();
          $table->string('titre', 200);
          $table->text('description');
-         $table->enum('statut', ['nouvelle', 'en_cours', 'resolue', 'terminee'])->default('nouvelle');
+         $table->enum('statut', ['nouvelle', 'en_cours', 'resolue', 'cloturee'])->default('nouvelle');
          $table->foreignId('client_id')->constrained('clients', 'user_id');
          $table->foreignId('categorie_id')->constrained('categories');
          $table->foreignId('agent_id')->nullable()->constrained('agents', 'user_id');

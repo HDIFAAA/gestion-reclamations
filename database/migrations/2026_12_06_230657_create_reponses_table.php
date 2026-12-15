@@ -16,7 +16,6 @@ return new class extends Migration
             $table->text('message');
             $table->foreignId('reclamation_id')->constrained('reclamations')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users');
-            $table->dateTime('date_reponse')->default(now());
             $table->timestamps();
 });
     }
