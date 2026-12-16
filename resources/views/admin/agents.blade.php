@@ -1,48 +1,136 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <title>Liste des Agents</title>
+    <link rel="stylesheet" href="{{ asset('css/list_agent.css') }}">
 </head>
 <body>
 
-    <h1>Liste des Agents</h1>
-    @if(session('success'))
-    <p style="color: green;">
-        {{ session('success') }}
-    </p>
-@endif
+<div class="admin-layout">
 
-@if(session('erreur'))
-    <p style="color: red;">
-        {{ session('erreur') }}
-    </p>
-@endif
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>Gestion des<br>Réclamations</h2>
+        </div>
 
-    @if($agents->isEmpty())
-        <p>Aucun agent trouvé.</p>
-    @else
-        @foreach($agents as $agent)
-            <div>
-                <h3>{{ $agent->user->nom }} {{ $agent->user->prenom }}</h3>
+        <nav>
+            <div class="menu-title">Administration</div>
 
-                <p>Email : {{ $agent->user->email }}</p>
+            <a href="/admin">Tableau de bord</a>
+            <a href="/agents/create">Créer un Agent</a>
+            <a href="/agents" class="active">Voir les Agents</a>
+            <a href="/admin/reclamations">Réclamations</a>
+            <a href="/categories">Catégories</a>
+        </nav>
+    </aside>
 
-                <p>Spécialité : {{ $agent->specialite }}</p>
+    <main class="admin-main">
 
-                <a href="/agents/{{ $agent->user_id }}/edit">Modifier</a>
+        <header class="topbar">
+            <span>Administration</span>
+            <span class="admin-name">Admin</span>
+        </header>
 
-                <form action="/agents/{{ $agent->user_id }}" method="POST">
-                     @csrf
-                     @method('DELETE')
+        <section class="page-content">
 
-                 <button type="submit" onclick="return confirm('Voulez-vous vraiment supprimer cet agent ?')"> Supprimer </button>
-</form>
+            <div class="page-heading">
+                <div>
+                    <h1>Liste des Agents</h1>
+                    <p class="page-description">
+                        Consulter et gérer les agents de l'application.
+                    </p>
+                </div>
 
-                <hr>
+                <a href="/agents/create" class="add-button">
+                    + Créer un Agent
+                </a>
             </div>
-        @endforeach
-    @endif
+
+            @if(session('success'))
+                <p class="success-message">
+                    {{ session('success') }}
+                </p>
+            @endif
+
+            @if(session('erreur'))
+                <p class="error-message">
+                    {{ session('erreur') }}
+                </p>
+            @endif
+
+            <div class="table-container">
+
+                @if($agents->isEmpty())
+
+                    <p class="empty-message">Aucun agent trouvé.</p>
+
+                @else
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nom et Prénom</th>
+                                <th>Email</th>
+                                <th>Spécialité</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach($agents as $agent)
+                                <tr>
+                                    <td>
+                                        {{ $agent->user->nom }}
+                                        {{ $agent->user->prenom }}
+                                    </td>
+
+                                    <td>{{ $agent->user->email }}</td>
+
+                                    <td>
+                                        <span class="speciality">
+                                            {{ $agent->specialite }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="actions">
+
+                                            <a href="/agents/{{ $agent->user_id }}/edit"
+                                               class="edit-button">
+                                                Modifier
+                                            </a>
+
+                                            <form action="/agents/{{ $agent->user_id }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cet agent ?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="delete-button">
+                                                    Supprimer
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+
+                @endif
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
 
 </body>
 </html>

@@ -14,7 +14,11 @@ class AgentController extends Controller
 {
     public function create()
 {
-    return view('agent.agent');
+    $categories = Categorie::all();
+
+    return view('agent.agent', [
+        'categories' => $categories
+    ]);
 }
     public function store(Request $request){
         $request->validate([

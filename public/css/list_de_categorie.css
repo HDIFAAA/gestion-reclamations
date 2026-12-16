@@ -1,0 +1,272 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f3f6fc;
+}
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 220px;
+    background-color: #142f63;
+    color: white;
+    padding: 30px 15px;
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 55px;
+    line-height: 1.5;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.menu-title {
+    background-color: #2563c9;
+    padding: 13px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.sidebar nav a {
+    color: white;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 7px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background-color: #2563c9;
+}
+
+/* Main */
+
+.admin-main {
+    flex: 1;
+}
+
+.topbar {
+    height: 70px;
+    background-color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 35px;
+    color: #142f63;
+    border-bottom: 1px solid #e5eaf2;
+}
+
+/* Profile - même style que le tableau de bord */
+
+.admin-menu {
+    position: relative;
+}
+
+.admin-name {
+    cursor: pointer;
+    font-weight: bold;
+    color: #142f63;
+    list-style: none;
+}
+
+.admin-name::-webkit-details-marker {
+    display: none;
+}
+
+.admin-name img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.admin-dropdown {
+    position: absolute;
+    top: 35px;
+    right: 0;
+    width: 250px;
+    padding: 20px;
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    z-index: 10;
+}
+
+.admin-dropdown h3 {
+    color: #142f63;
+    margin-bottom: 15px;
+}
+
+.admin-dropdown p {
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: #475569;
+}
+
+.dropdown-logout {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    background-color: #b83232;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.dropdown-logout:hover {
+    background-color: #922525;
+}
+
+/* Page */
+
+.page-content {
+    padding: 40px;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.page-content h1 {
+    color: #142f63;
+    margin-bottom: 10px;
+}
+
+.page-description {
+    color: #64748b;
+}
+
+/* Ajouter catégorie */
+
+.add-button {
+    background-color: #2563c9;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+.add-button:hover {
+    background-color: #142f63;
+}
+
+/* Messages */
+
+.success-message,
+.error-message {
+    padding: 12px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+.success-message {
+    color: #198754;
+    background-color: #e8f5e9;
+}
+
+.error-message {
+    color: #dc3545;
+    background-color: #fce8e8;
+}
+
+/* Tableau */
+
+.table-container {
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 17px 20px;
+    text-align: left;
+    border-bottom: 1px solid #e5eaf2;
+}
+
+th {
+    background-color: #f8fafc;
+    color: #142f63;
+    font-size: 14px;
+}
+
+td {
+    color: #475569;
+    font-size: 14px;
+}
+
+tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Actions */
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-button,
+.delete-button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.edit-button {
+    background-color: #eaf1ff;
+    color: #2563c9;
+}
+
+.delete-button {
+    background-color: #feecec;
+    color: #dc3545;
+}
+
+/* Responsive */
+
+@media (max-width: 800px) {
+    .sidebar {
+        width: 170px;
+    }
+
+    .page-content {
+        padding: 20px;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 20px;
+    }
+}

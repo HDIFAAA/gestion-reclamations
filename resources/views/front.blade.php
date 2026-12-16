@@ -1,36 +1,67 @@
-<div>
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>login</title>
-    </head>
-    <body>
-        <h1>@if(session('success'))
-    <p style="color: green;">
-        {{ session('success') }}
-    </p>
-@endif</h1>
-        <form method="POST" action="/front">
-            @csrf
-            <div>
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" required>
-            </div>
-            <div>
-                <label for="password">Password:</label>
-                <input type="password" id="password" name="password" required>
-            </div>
-            @if(isset($error))
-                <p style="color: red;">{{ $error }}</p>
-            @endif
-            <button type="submit">Login</button>
-            <a href="/register">
-    <button type="button">Sign Up</button>
-</a>
-        </form>
 
-    </body>
-    </html><!-- It is not the man who has too little, but the man who craves more, that is poor. - Seneca -->
-</div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion</title>
+
+    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <div class="left">
+            <h1>Gestion des Réclamations</h1>
+            <p>Un service plus proche,<br>
+               une solution plus rapide.</p>
+        </div>
+
+        <div class="right">
+
+            <h2>Connexion</h2>
+            <p class="subtitle">Accédez à votre espace</p>
+
+            @if(session('success'))
+                <p class="success">
+                    {{ session('success') }}
+                </p>
+            @endif
+
+            @if(isset($error))
+                <p class="error">
+                    {{ $error }}
+                </p>
+            @endif
+
+            <form method="POST" action="/front">
+                @csrf
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    Se connecter
+                </button>
+
+                <a href="/register" class="signup">
+                    Créer un compte
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
+
