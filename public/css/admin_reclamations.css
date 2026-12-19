@@ -1,0 +1,255 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f3f6fc;
+    color: #334155;
+}
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background-color: #142f63;
+    color: white;
+    padding: 30px 15px;
+    flex-shrink: 0;
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 55px;
+    line-height: 1.5;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.menu-title {
+    background-color: #2563c9;
+    padding: 13px;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.sidebar nav a {
+    color: white;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 7px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background-color: #2563c9;
+}
+
+/* Main */
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    height: 70px;
+    background-color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 35px;
+    color: #142f63;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Profile */
+
+.admin-menu {
+    position: relative;
+}
+
+.admin-name {
+    cursor: pointer;
+    list-style: none;
+}
+
+.admin-name::-webkit-details-marker {
+    display: none;
+}
+
+.admin-name img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.admin-dropdown {
+    position: absolute;
+    right: 0;
+    top: 48px;
+    width: 230px;
+    padding: 18px;
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    z-index: 10;
+}
+
+.admin-dropdown h3 {
+    margin-bottom: 12px;
+}
+
+.admin-dropdown p {
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.dropdown-logout {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    background-color: #142f63;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Page */
+
+.page-content {
+    padding: 35px 45px;
+}
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    color: #142f63;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.page-description {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Réclamations */
+
+.reclamation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.reclamation-card {
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 25px 30px;
+}
+
+.reclamation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.reclamation-header h3 {
+    color: #2563c9;
+    font-size: 18px;
+}
+
+.reclamation-card p {
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 9px;
+    color: #475569;
+}
+
+.reclamation-card strong {
+    color: #142f63;
+}
+
+/* Statut */
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    background-color: #eaf1ff;
+    color: #2563c9;
+}
+
+.status-nouvelle {
+    background-color: #eaf1ff;
+    color: #2563c9;
+}
+
+.status-en_cours {
+    background-color: #fff4db;
+    color: #a66a00;
+}
+
+.status-resolue {
+    background-color: #e4f6eb;
+    color: #21834a;
+}
+
+.status-terminee {
+    background-color: #e2e8f0;
+    color: #475569;
+}
+
+/* Empty */
+
+.empty-message {
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 30px;
+    text-align: center;
+    color: #64748b;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 180px;
+    }
+
+    .page-content {
+        padding: 20px;
+    }
+
+    .reclamation-card {
+        padding: 20px;
+    }
+
+    .reclamation-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
