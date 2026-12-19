@@ -131,3 +131,9 @@ th { background: #f9fafb; font-size: .85rem; color: var(--gris); }
     .reclamation-tete { flex-direction: column; }
     .entete { flex-direction: column; align-items: flex-start; }
 }
+
+/* --- Fonctions interactives (public/js/interactif.js) --- */
+.compteur { font-size: .8rem; color: #64748b; text-align: right; margin-top: 2px; }
+.compteur-limite { color: #b91c1c; font-weight: 600; }
+.bouton-oeil { margin-top: 4px; }
+.recherche { width: 100%; margin-bottom: 12px; }
